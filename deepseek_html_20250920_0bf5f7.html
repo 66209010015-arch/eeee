@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บันทึกกิจวัตรประจำวัน</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #4e54c8;
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .header h1 i {
+            margin-right: 10px;
+        }
+        
+        .date-selector {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 15px 0;
+        }
+        
+        .date-selector button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .date-selector button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .current-date {
+            margin: 0 15px;
+            font-size: 18px;
+            font-weight: 500;
+            min-width: 180px;
+            text-align: center;
+        }
+        
+        .tasks-container {
+            padding: 25px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .task-input {
+            display: flex;
+            margin-bottom: 25px;
+        }
+        
+        .task-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px 0 0 10px;
+            font-size: 16px;
+            outline: none;
+        }
+        
+        .task-input button {
+            padding: 12px 20px;
+            background: #4e54c8;
+            color: white;
+            border: none;
+            border-radius: 0 10px 10px 0;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .task-input button:hover {
+            background: #3a3eb3;
+        }
+        
+        .task-input button i {
+            margin-right: 5px;
+        }
+        
+        .task-list {
+            list-style: none;
+        }
+        
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 12px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s;
+            animation: fadeIn 0.5s;
+        }
+        
+        .task-item:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .task-item.completed {
+            background: #e8f5e9;
+        }
+        
+        .task-checkbox {
+            margin-right: 15px;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+        }
+        
+        .task-text {
+            flex: 1;
+            font-size: 16px;
+            color: #333;
+        }
+        
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #888;
+        }
+        
+        .task-delete {
+            background: none;
+            border: none;
+            color: #ff4757;
+            font-size: 18px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: all 0.3s;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .task-delete:hover {
+            opacity: 1;
+            transform: scale(1.2);
+        }
+        
+        .stats {
+            padding: 20px;
+            background: #f8f9fa;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            border-top: 2px solid #eee;
+        }
+        
+        .stat-item {
+            padding: 10px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4e54c8;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #888;
+        }
+        
+        .empty-state i {
+            font-size: 60px;
+            margin-bottom: 15px;
+            color: #ccc;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 500px) {
+            .container {
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 20px 15px;
+            }
+            
+            .tasks-container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><span>📋</span> บันทึกกิจวัตรประจำวัน</h1>
+            <div class="date-selector">
+                <button id="prev-date"><span>◀</span></button>
+                <div class="current-date" id="current-date">กำลังโหลด...</div>
+                <button id="next-date"><span>▶</span></button>
+            </div>
+        </div>
+        
+        <div class="tasks-container">
+            <div class="task-input">
+                <input type="text" id="new-task" placeholder="เพิ่มกิจวัตรใหม่...">
+                <button id="add-task"><span>➕</span> เพิ่ม</button>
+            </div>
+            
+            <ul class="task-list" id="task-list">
+                <!-- Tasks will be added here dynamically -->
+            </ul>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="total-tasks">0</div>
+                <div class="stat-label">ทั้งหมด</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="completed-tasks">0</div>
+                <div class="stat-label">เสร็จแล้ว</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="completion-rate">0%</div>
+                <div class="stat-label">ความสำเร็จ</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const newTaskInput = document.getElementById('new-task');
+            const addTaskButton = document.getElementById('add-task');
+            const taskList = document.getElementById('task-list');
+            const currentDateElement = document.getElementById('current-date');
+            const prevDateButton = document.getElementById('prev-date');
+            const nextDateButton = document.getElementById('next-date');
+            const totalTasksElement = document.getElementById('total-tasks');
+            const completedTasksElement = document.getElementById('completed-tasks');
+            const completionRateElement = document.getElementById('completion-rate');
+            
+            // Current date
+            let currentDate = new Date();
+            
+            // Load tasks for current date
+            updateDateDisplay();
+            loadTasks();
+            
+            // Event listeners
+            addTaskButton.addEventListener('click', addTask);
+            newTaskInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addTask();
+            });
+            
+            prevDateButton.addEventListener('click', function() {
+                changeDate(-1);
+            });
+            
+            nextDateButton.addEventListener('click', function() {
+                changeDate(1);
+            });
+            
+            // Functions
+            function updateDateDisplay() {
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                currentDateElement.textContent = currentDate.toLocaleDateString('th-TH', options);
+            }
+            
+            function changeDate(days) {
+                currentDate.setDate(currentDate.getDate() + days);
+                updateDateDisplay();
+                loadTasks();
+            }
+            
+            function getDateKey(date) {
+                return date.toISOString().split('T')[0];
+            }
+            
+            function loadTasks() {
+                const dateKey = getDateKey(currentDate);
+                const savedTasks = JSON.parse(localStorage.getItem(dateKey)) || [];
+                
+                taskList.innerHTML = '';
+                
+                if (savedTasks.length === 0) {
+                    taskList.innerHTML = `
+                        <div class="empty-state">
+                            <div>📝</div>
+                            <p>ไม่มีกิจวัตรสำหรับวันนี้</p>
+                        </div>
+                    `;
+                } else {
+                    savedTasks.forEach((task, index) => {
+                        addTaskToDOM(task.text, task.completed, index);
+                    });
+                }
+                
+                updateStats();
+            }
+            
+            function addTask() {
+                const taskText = newTaskInput.value.trim();
+                if (taskText === '') return;
+                
+                const dateKey = getDateKey(currentDate);
+                const savedTasks = JSON.parse(localStorage.getItem(dateKey)) || [];
+                
+                const newTask = {
+                    text: taskText,
+                    completed: false
+                };
+                
+                savedTasks.push(newTask);
+                localStorage.setItem(dateKey, JSON.stringify(savedTasks));
+                
+                addTaskToDOM(taskText, false, savedTasks.length - 1);
+                newTaskInput.value = '';
+                updateStats();
+            }
+            
+            function addTaskToDOM(text, completed, index) {
+                const li = document.createElement('li');
+                li.className = `task-item ${completed ? 'completed' : ''}`;
+                li.dataset.index = index;
+                
+                li.innerHTML = `
+                    <input type="checkbox" class="task-checkbox" ${completed ? 'checked' : ''}>
+                    <span class="task-text">${text}</span>
+                    <button class="task-delete">🗑️</button>
+                `;
+                
+                const checkbox = li.querySelector('.task-checkbox');
+                const deleteBtn = li.querySelector('.task-delete');
+                
+                checkbox.addEventListener('change', function() {
+                    toggleTaskCompleted(index, this.checked);
+                    li.classList.toggle('completed');
+                    updateStats();
+                });
+                
+                deleteBtn.addEventListener('click', function() {
+                    deleteTask(index);
+                    li.remove();
+                    updateStats();
+                });
+                
+                taskList.appendChild(li);
+            }
+            
+            function toggleTaskCompleted(index, completed) {
+                const dateKey = getDateKey(currentDate);
+                const savedTasks = JSON.parse(localStorage.getItem(dateKey)) || [];
+                
+                if (savedTasks[index]) {
+                    savedTasks[index].completed = completed;
+                    localStorage.setItem(dateKey, JSON.stringify(savedTasks));
+                }
+            }
+            
+            function deleteTask(index) {
+                const dateKey = getDateKey(currentDate);
+                const savedTasks = JSON.parse(localStorage.getItem(dateKey)) || [];
+                
+                savedTasks.splice(index, 1);
+                localStorage.setItem(dateKey, JSON.stringify(savedTasks));
+                
+                // Re-render tasks to update indices
+                loadTasks();
+            }
+            
+            function updateStats() {
+                const dateKey = getDateKey(currentDate);
+                const savedTasks = JSON.parse(localStorage.getItem(dateKey)) || [];
+                
+                const totalTasks = savedTasks.length;
+                const completedTasks = savedTasks.filter(task => task.completed).length;
+                const completionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+                
+                totalTasksElement.textContent = totalTasks;
+                completedTasksElement.textContent = completedTasks;
+                completionRateElement.textContent = `${completionRate}%`;
+            }
+        });
+    </script>
+</body>
+</html>
